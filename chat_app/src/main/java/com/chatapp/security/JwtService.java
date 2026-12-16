@@ -5,17 +5,19 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
+
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Date;
+import java.util.UUID;
 
 @Service
 public class JwtService {
     private final SecretKey key;
     private final long expiration;
+
     public JwtService(@Value("${jwt.secret}") String secret, @Value("${jwt.expiration}") long expiration) {
         if (secret == null || secret.isBlank()) throw new IllegalStateException("Set JWT_SECRET to a secure secret of at least 32 bytes.");
         byte[] bytes;
@@ -24,14 +26,22 @@ public class JwtService {
         this.key = Keys.hmacShaKeyFor(bytes);
         this.expiration = expiration;
     }
-    public String generate(UserDetails user) {
+
+    public String generate(String username) {
         Instant now = Instant.now();
-        return Jwts.builder().subject(user.getUsername()).issuedAt(Date.from(now)).expiration(Date.from(now.plusMillis(expiration))).signWith(key).compact();
+        return Jwts.builder()
+                .id(UUID.randomUUID().toString())
+                .subject(username)
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plusMillis(expiration)))
+                .signWith(key)
+                .compact();
     }
-    public String subject(String token) { return claims(token).getSubject(); }
-    public boolean isValid(String token, UserDetails user) {
-        try { Claims claims = claims(token); return claims.getSubject().equals(user.getUsername()) && claims.getExpiration().after(new Date()); }
-        catch (RuntimeException ex) { return false; }
+
+    public long expirationSeconds() { return expiration / 1000; }
+
+    /** Verifies signature and expiry; throws {@link io.jsonwebtoken.JwtException} when invalid. */
+    public Claims parse(String token) {
+        return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
     }
-    private Claims claims(String token) { return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload(); }
 }

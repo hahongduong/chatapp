@@ -30,7 +30,10 @@ Railway MySQL cung cấp `MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD`,
    JWT_SECRET=<chuỗi ngẫu nhiên riêng, ít nhất 32 bytes>
    JWT_EXPIRATION=86400000
    JPA_SHOW_SQL=false
+   CHAT_STORAGE_DIR=/data/uploads
    ```
+
+   Ảnh và tệp đính kèm được lưu trên đĩa. Railway xóa filesystem của container mỗi lần deploy, vì vậy hãy gắn **Volume** cho Backend tại mount path `/data` (Settings → Volumes) để tệp không bị mất. Image chạy bằng user không phải root, nên nếu Backend báo lỗi quyền ghi vào volume, thêm biến `RAILWAY_RUN_UID=0`.
 
 5. Deploy Backend. Sau khi deploy thành công, mở **Settings → Networking → Public Networking → Generate Domain**. Ghi lại domain backend, ví dụ `backend-production-xxxx.up.railway.app`.
 
