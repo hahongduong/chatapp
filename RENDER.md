@@ -17,22 +17,25 @@ Aiven cũng cung cấp ví dụ về kết nối JDBC; dự án này hỗ trợ 
 3. Thiết lập **Root Directory** (Thư mục gốc) là `chat_app`. Render sẽ tự động nhận diện tệp `Dockerfile` nằm trong thư mục này.
 4. Chọn gói **Free** (Miễn phí) để chạy bản demo. 5. Thêm các biến môi trường này với giá trị Aiven:
 
-```văn bản
+```text
 DB_HOST=<máy chủ Aiven>
 DB_PORT=<Cổng Aiven>
 DB_NAME=<Cơ sở dữ liệu Aiven>
 DB_USERNAME=<Tên người dùng Aiven>
 DB_PASSWORD=<Mật khẩu aiven>
-DB_SSL_MODE=BẮT BUỘC
+DB_SSL_MODE=REQUIRED
 JWT_SECRET=<Cung cấp chuỗi ngẫu nhiên, tối thiểu 32 byte>
-JWT_EXPIATION=86400000
-JPA_SHOW_SQL=sai
+JWT_EXPIRATION=86400000
+JPA_SHOW_SQL=false
+CHAT_STORAGE_DIR=/var/data/uploads
 CHAT_ALLOWED_ORIGINS=https://<ten-frontend>.onrender.com
 ```
 
 6. Tạo dịch vụ lấy tên miền Backend, dạng `https://<ten-backend>.onrender.com`.
 
-Ứng dụng lắng nghe cổng Render cấp độ qua biến `PORT`.
+Ứng dụng lắng nghe cổng Render cấp qua biến `PORT`.
+
+Ảnh và tệp đính kèm được lưu trên đĩa: gắn **Persistent Disk** cho Backend tại `/var/data` (gói trả phí), nếu không tệp sẽ mất sau mỗi lần deploy.
 
 ## 3. Triển khai giao diện người dùng
 

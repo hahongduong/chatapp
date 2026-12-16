@@ -32,6 +32,9 @@ services:
       JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
       CHAT_ALLOWED_ORIGINS: ${CHAT_ALLOWED_ORIGINS:-http://localhost,http://127.0.0.1}
       JPA_SHOW_SQL: ${JPA_SHOW_SQL:-false}
+      CHAT_STORAGE_DIR: /app/uploads
+    volumes:
+      - uploads:/app/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -52,3 +55,4 @@ services:
 
 volumes:
   mysql_data:
+  uploads:

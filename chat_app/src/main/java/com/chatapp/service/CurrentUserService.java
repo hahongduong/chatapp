@@ -9,10 +9,17 @@ import org.springframework.stereotype.Service;
 @Service
 public class CurrentUserService {
     private final UserRepository users;
+
     public CurrentUserService(UserRepository users) { this.users = users; }
+
     public User get(Authentication authentication) {
-        if (authentication == null || authentication.getName() == null) throw new ResourceNotFoundException("Authenticated user not found.");
-        return users.findByUsernameIgnoreCaseOrEmailIgnoreCase(authentication.getName(), authentication.getName()).orElseThrow(() -> new ResourceNotFoundException("Authenticated user not found."));
+        if (authentication == null || authentication.getName() == null)
+            throw new ResourceNotFoundException("Authenticated user not found.");
+        return users.findByUsernameIgnoreCaseOrEmailIgnoreCase(authentication.getName(), authentication.getName())
+                .orElseThrow(() -> new ResourceNotFoundException("Authenticated user not found."));
     }
-    public User byId(Long id) { return users.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found.")); }
+
+    public User byId(Long id) {
+        return users.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found."));
+    }
 }

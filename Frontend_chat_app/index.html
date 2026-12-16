@@ -1,67 +1,41 @@
 <!doctype html>
 <html lang="vi">
-
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f7f6">
-  <title>Rinchat · Tin nhắn</title>
-  <link rel="stylesheet" href="/css/style.css">
-  <link rel="stylesheet" href="/css/chat.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="description" content="Rinchat — nhắn tin thời gian thực: chat nhóm, tệp đính kèm, biểu cảm, trạng thái đã xem.">
+  <title>Rinchat</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234f46e5'/%3E%3Cpath d='M9 16a7 7 0 0 1 7-7 7 7 0 0 1 0 14h-6l1.6-1.8' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script>
+    // Apply theme before first paint to avoid a flash.
+    (function () {
+      var pref = localStorage.getItem('theme') || 'system';
+      var dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      if (!localStorage.getItem('token')) location.replace('/login.html');
+    })();
+  </script>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/app.css">
   <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.1.1/bundles/stomp.umd.min.js" defer></script>
   <script src="/js/config.js"></script>
-  <script type="module" src="/js/index.js"></script>
+  <script type="module" src="/js/app.js"></script>
 </head>
-
-<body class="app-shell">
-  <header class="topbar">
-    <a class="brand" href="/index.html"><span class="brand-mark">R</span>Rinchat</a>
-    <nav class="topnav" aria-label="Điều hướng chính">
-      <a class="active" href="/index.html">Tin nhắn</a><a href="/friends.html">Bạn bè</a><a
-        href="/search.html">Khám phá</a>
-    </nav>
-    <div class="top-actions"><a class="profile-link" href="/profile.html"><img class="avatar avatar-sm"
-          data-current-avatar alt=""><span data-current-name>Hồ sơ của tôi</span></a><button class="button button-quiet"
-        data-logout>Đăng xuất</button></div>
-  </header>
-  <main class="workspace">
-    <aside class="sidebar panel">
-      <div class="sidebar-heading">
-        <div>
-          <p class="eyebrow">GÓC TRÒ CHUYỆN</p>
-          <h1>Tin nhắn</h1>
-        </div><a class="icon-button" href="/search.html" aria-label="Tìm người" title="Tìm người">＋</a>
+<body class="app">
+  <div class="shell">
+    <nav class="rail" id="rail" aria-label="Điều hướng chính"></nav>
+    <main class="workspace" id="workspace">
+      <div class="view" data-view="chats">
+        <aside class="sidebar" id="sidebar" aria-label="Cuộc trò chuyện"></aside>
+        <div id="main" style="flex:1;display:flex;min-width:0"></div>
+        <aside class="info" id="info" hidden aria-label="Thông tin cuộc trò chuyện"></aside>
       </div>
-      <a class="search-link" href="/search.html"><span aria-hidden="true">⌕</span> Tìm người <span
-          class="key-hint">⌘ K</span></a>
-      <section class="side-section">
-        <div class="section-heading">
-          <h2>Lời mời kết bạn</h2><a href="/friends.html#requests" class="text-link">Xem tất cả</a>
-        </div>
-        <div data-request-preview class="compact-list">
-          <p class="muted small">Đang tải lời mời…</p>
-        </div>
-      </section>
-      <section class="side-section conversations-section">
-        <div class="section-heading">
-          <h2>Cuộc trò chuyện</h2><span class="muted small" data-conversation-count></span>
-        </div>
-        <div data-conversations class="conversation-list">
-          <p class="muted small">Đang tải cuộc trò chuyện…</p>
-        </div>
-      </section>
-      <div class="sidebar-footer"><a href="/profile.html">⚙ &nbsp;Cài đặt tài khoản</a><span>Luôn kết nối với những người bạn quý mến.</span></div>
-    </aside>
-    <section class="welcome panel">
-      <div class="welcome-art" aria-hidden="true"><span class="art-orbit orbit-one"></span><span
-          class="art-orbit orbit-two"></span><span class="art-bubble bubble-one">Xin chào 👋</span><span
-          class="art-bubble bubble-two">Hôm nay của bạn thế nào?</span><span class="art-center">R</span></div>
-      <p class="eyebrow">GẦN NHAU HƠN MỘT CHÚT</p>
-      <h2>Mọi cuộc trò chuyện,<br>gói gọn trong một nơi.</h2>
-      <p class="welcome-copy">Tiếp tục câu chuyện còn dang dở hoặc tìm một người bạn mới.</p><a
-        class="button button-primary" href="/search.html">Tìm bạn bè <span aria-hidden="true">→</span></a>
-    </section>
-  </main>
+      <div class="view page scroll" data-view="friends" hidden></div>
+      <div class="view page scroll" data-view="discover" hidden></div>
+      <div class="view page scroll" data-view="settings" hidden></div>
+    </main>
+  </div>
+  <div id="conn"></div>
 </body>
-
 </html>

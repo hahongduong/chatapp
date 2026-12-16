@@ -1,16 +1,25 @@
-# Rinchat — Giao diện
+# Rinchat — Frontend
 
-Frontend thuần HTML, CSS và JavaScript. Thư mục này chạy độc lập với Spring Boot backend.
+SPA thuần ES Modules (không framework, không build step). Mở `index.html` cần đăng nhập; `login.html` và `register.html` là trang xác thực riêng.
 
-## Chạy
+```
+css/base.css      design tokens (sáng/tối) và component dùng chung
+css/app.css       layout ứng dụng, responsive
+css/auth.css      trang đăng nhập / đăng ký
+js/app.js         khởi động, router hash (#/c/:id, #/friends, #/discover, #/settings/:section), phím tắt
+js/core/          api, store, realtime (STOMP), actions, dom (patchList), format, i18n, icons
+js/ui/            avatar, modal, menu, toast, lightbox
+js/views/         sidebar, chat, info, dialogs, palette, friends, discover, settings
+```
 
-1. Đảm bảo backend đang chạy tại `http://localhost:8080`.
-2. Mở PowerShell tại thư mục `Frontend_chat_app` và chạy:
+## Chạy khi phát triển
 
-   ```powershell
-   py -m http.server 5500
-   ```
+Backend chạy tại `http://localhost:8080`, rồi tại thư mục này:
 
-3. Truy cập `http://localhost:5500`.
+```powershell
+py -m http.server 5500
+```
 
-Nếu backend ở địa chỉ khác, đổi `CHAT_API_BASE_URL` trong `js/config.js`. Backend chỉ cho phép các origin liệt kê trong `CHAT_ALLOWED_ORIGINS` ở `chat_app/.env` (hoặc giá trị mặc định trong `application.properties`). Khi dùng địa chỉ FE khác, cập nhật biến đó, ví dụ `CHAT_ALLOWED_ORIGINS=http://localhost:5500,http://127.0.0.1:5500`.
+Mở `http://localhost:5500`. Ở cổng 5500, `js/config.js` tự gọi API tại `http://localhost:8080`; ở nơi khác (Docker/Nginx) dùng cùng origin. Backend chỉ chấp nhận các origin trong `CHAT_ALLOWED_ORIGINS`.
+
+Phím tắt: `Ctrl K` tìm nhanh, `Alt ↑/↓` chuyển cuộc trò chuyện, `↑` sửa tin gần nhất, `Esc` hủy trả lời/sửa.
